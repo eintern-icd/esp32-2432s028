@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "name": "ESP32-2432S028",
+  "target": {
+    "framework": "arduino",
+    "board": "esp32:esp32:esp32",
+    "options": {}
+  },
+  "serial": null,
+  "build": {
+    "properties": []
+  },
+  "createdAt": "2026-12-04T09:10:58.518Z",
+  "updatedAt": "2026-12-04T09:10:58.518Z"
+}
