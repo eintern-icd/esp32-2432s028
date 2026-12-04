@@ -4,12 +4,28 @@
   "target": {
     "framework": "arduino",
     "board": "esp32:esp32:esp32",
-    "options": {}
+    "options": {
+      "CPUFreq": "240",
+      "DebugLevel": "none",
+      "EraseFlash": "none",
+      "EventsCore": "1",
+      "FlashFreq": "80",
+      "FlashMode": "qio",
+      "FlashSize": "4M",
+      "JTAGAdapter": "default",
+      "LoopCore": "1",
+      "PartitionScheme": "default",
+      "PSRAM": "disabled",
+      "UploadSpeed": "921600",
+      "ZigbeeMode": "default"
+    }
   },
-  "serial": null,
+  "serial": {
+    "baudRate": 115200
+  },
   "build": {
     "properties": []
   },
   "createdAt": "2026-12-04T09:10:58.518Z",
-  "updatedAt": "2026-12-04T09:10:58.518Z"
+  "updatedAt": "2026-12-04T09:52:28.386Z"
 }
