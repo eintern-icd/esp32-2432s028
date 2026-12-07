@@ -270,7 +270,8 @@ void showMenu() {
   tft.drawString("NORVI ARCADE", 160, 30);
   tft.fillRect(60, 50, 100, 3, race::CYAN);
   tft.fillRect(160, 50, 100, 3, race::PURPLE);
-  drawButton(40, 90, 240, 80, "TRAFFIC RACER", PURPLE_BTN);
+  drawButton(40, 76, 240, 70, "TRAFFIC RACER", PURPLE_BTN);
+  drawButton(40, 162, 240, 56, "TOOLS", TEAL_BTN);
 }
 
 // ---- Start screen: show logo, then slide it out to the right ----
@@ -332,11 +333,15 @@ void loop() {
     bool onBack = x >= 220 && y < 44;
 
     if (page == MENU) {
-      if (newTap && x >= 40 && x < 280 && y >= 90 && y < 170) {
-        race::run();
-        for (int i = 0; i < 3; i++) digitalWrite(ledPin[i], !state[i]);
-        showMenu();
-        isTouched = false;
+      if (newTap && x >= 40 && x < 280) {
+        if (y >= 76 && y < 146) {
+          race::run();
+          for (int i = 0; i < 3; i++) digitalWrite(ledPin[i], !state[i]);
+          showMenu();
+          isTouched = false;
+        } else if (y >= 162 && y < 218) {
+          showHome();
+        }
       }
     } else if (page != HOME && newTap && onBack) {
       showHome();
