@@ -1,4 +1,4 @@
-// ESP32-2432S028 (two-USB CYD) - NORVI logo start screen + all tests
+// ESP32-2432S028 (two-USB CYD) - NORVI logo, Traffic Racer game + all tests
 // Board: ESP32 Dev Module. Library: LovyanGFX. No User_Setup.h needed.
 // Use a FAT32 formatted card (32 GB or smaller is safest).
 
@@ -25,7 +25,7 @@ public:
     auto b = bus.config();
     b.spi_host = SPI2_HOST;               // HSPI
     b.spi_mode = 0;
-    b.freq_write = 20000000;
+    b.freq_write = 40000000;           // use 20000000 if the screen glitches
     b.freq_read = 10000000;
     b.dma_channel = SPI_DMA_CH_AUTO;
     b.pin_sclk = 14;
@@ -65,12 +65,13 @@ const int Y_MIN = 270, Y_MAX = 3820;
 const uint16_t BLACK = 0x0000, WHITE = 0xFFFF, YELLOW = 0xFFE0;
 const uint16_t RED = 0xF800, GREEN = 0x07E0, BLUE = 0x001F;
 const uint16_t NAVY = 0x000F, GREY = 0x7BEF;
+const uint16_t PURPLE_BTN = 0x780F, TEAL_BTN = 0x03EF;
 
 const uint16_t colour[3] = {RED, GREEN, BLUE};
 const char* label[3] = {"RED", "GREEN", "BLUE"};
 bool state[3] = {false, false, false};
 
-enum Page { HOME, DRAW, SDPAGE };
+enum Page { HOME, DRAW, SDPAGE, MENU };
 Page page = HOME;
 bool wasTouched = false;
 unsigned long lastUpdate = 0;
@@ -129,6 +130,8 @@ void drawButton(int x, int y, int w, int h, const char* text, uint16_t bg) {
   tft.drawString(text, x + w / 2, y + h / 2);
 }
 
+#include "traffic_game.h"
+
 void drawLedButton(int i) {
   drawButton(10 + i * 103, 112, 94, 60, label[i], state[i] ? colour[i] : GREY);
 }
@@ -166,8 +169,9 @@ void showHome() {
   page = HOME;
   tft.fillScreen(BLACK);
   for (int i = 0; i < 3; i++) drawLedButton(i);
-  drawButton(10, 184, 145, 48, "DRAW", NAVY);
-  drawButton(165, 184, 145, 48, "SD TEST", NAVY);
+  drawButton(10, 184, 96, 48, "DRAW", NAVY);
+  drawButton(112, 184, 96, 48, "SD", NAVY);
+  drawButton(214, 184, 96, 48, "MENU", PURPLE_BTN);
   showStatus();
 }
 
@@ -255,6 +259,20 @@ void showSdPage() {
   runSdTest();
 }
 
+// ---- Main menu ----
+void showMenu() {
+  page = MENU;
+  tft.fillScreen(BLACK);
+  tft.setFont(&fonts::Font4);
+  tft.setTextPadding(0);
+  tft.setTextDatum(middle_center);
+  tft.setTextColor(WHITE, BLACK);
+  tft.drawString("NORVI ARCADE", 160, 30);
+  tft.fillRect(60, 50, 100, 3, race::CYAN);
+  tft.fillRect(160, 50, 100, 3, race::PURPLE);
+  drawButton(40, 90, 240, 80, "TRAFFIC RACER", PURPLE_BTN);
+}
+
 // ---- Start screen: show logo, then slide it out to the right ----
 void showSplash() {
   const lgfx::rgb565_t* img = (const lgfx::rgb565_t*)norvi_logo;
@@ -302,7 +320,7 @@ void setup() {
   configTime(GMT_OFFSET, 0, "pool.ntp.org", "time.google.com");
 
   showSplash();                           // Wi-Fi connects meanwhile
-  showHome();
+  showMenu();
 }
 
 void loop() {
@@ -313,7 +331,14 @@ void loop() {
     bool newTap = !wasTouched;
     bool onBack = x >= 220 && y < 44;
 
-    if (page != HOME && newTap && onBack) {
+    if (page == MENU) {
+      if (newTap && x >= 40 && x < 280 && y >= 90 && y < 170) {
+        race::run();
+        for (int i = 0; i < 3; i++) digitalWrite(ledPin[i], !state[i]);
+        showMenu();
+        isTouched = false;
+      }
+    } else if (page != HOME && newTap && onBack) {
       showHome();
     } else if (page == DRAW) {
       if (!(x >= 217 && y < 47)) tft.fillCircle(x, y, 3, GREEN);
@@ -328,8 +353,9 @@ void loop() {
           }
         }
       } else if (y >= 184) {
-        if (x < 160) showDrawPage();
-        else showSdPage();
+        if (x < 109) showDrawPage();
+        else if (x < 211) showSdPage();
+        else showMenu();
       }
     }
   }
