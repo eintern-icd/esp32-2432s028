@@ -1,4 +1,4 @@
-// ESP32-2432S028 (two-USB CYD) - NORVI logo, Traffic Racer game + all tests
+// ESP32-2432S028 (two-USB CYD) - NORVI logo, arcade menu, Traffic Racer, Finnhub Markets + all tests
 // Board: ESP32 Dev Module. Library: LovyanGFX. No User_Setup.h needed.
 // Use a FAT32 formatted card (32 GB or smaller is safest).
 
@@ -14,6 +14,9 @@
 // ---- Enter your Wi-Fi details (2.4 GHz only) ----
 const char* WIFI_SSID = "YOUR_WIFI_NAME";
 const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
+
+// ---- Free key from https://finnhub.io (Register > Dashboard) ----
+const char* FINNHUB_KEY = "YOUR_FINNHUB_KEY";
 
 const long GMT_OFFSET = 19800;            // Sri Lanka, UTC+5:30
 
@@ -131,6 +134,7 @@ void drawButton(int x, int y, int w, int h, const char* text, uint16_t bg) {
 }
 
 #include "traffic_game.h"
+#include "markets.h"
 
 void drawLedButton(int i) {
   drawButton(10 + i * 103, 112, 94, 60, label[i], state[i] ? colour[i] : GREY);
@@ -270,8 +274,9 @@ void showMenu() {
   tft.drawString("NORVI ARCADE", 160, 30);
   tft.fillRect(60, 50, 100, 3, race::CYAN);
   tft.fillRect(160, 50, 100, 3, race::PURPLE);
-  drawButton(40, 76, 240, 70, "TRAFFIC RACER", PURPLE_BTN);
-  drawButton(40, 162, 240, 56, "TOOLS", TEAL_BTN);
+  drawButton(40, 66, 240, 52, "TRAFFIC RACER", PURPLE_BTN);
+  drawButton(40, 126, 240, 52, "MARKETS", 0x0320);
+  drawButton(40, 186, 240, 46, "TOOLS", TEAL_BTN);
 }
 
 // ---- Start screen: show logo, then slide it out to the right ----
@@ -334,12 +339,16 @@ void loop() {
 
     if (page == MENU) {
       if (newTap && x >= 40 && x < 280) {
-        if (y >= 76 && y < 146) {
+        if (y >= 66 && y < 118) {
           race::run();
           for (int i = 0; i < 3; i++) digitalWrite(ledPin[i], !state[i]);
           showMenu();
           isTouched = false;
-        } else if (y >= 162 && y < 218) {
+        } else if (y >= 126 && y < 178) {
+          mk::run();
+          showMenu();
+          isTouched = false;
+        } else if (y >= 186 && y < 232) {
           showHome();
         }
       }
